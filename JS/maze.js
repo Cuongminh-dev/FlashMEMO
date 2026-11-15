@@ -218,6 +218,7 @@ function moveMaze(dir, fromRepeat = false) {
 
     if (mazeRow === mazeEndRow && mazeCol === mazeEndCol) {
         mazeInputEnabled = false;
+        clearAnswerTimer();
         clearFog();
         score += mazeSteps;
         updateScoreDisplay();
@@ -255,11 +256,13 @@ const MAZE_VARIANTS = {
     },
     inverted: {
         label: 'ĐẢO PHÍM',
+        desc: 'Phím mũi tên bị đảo ngược: ← đi sang phải, → đi sang trái, ↑ đi xuống, ↓ đi lên. Hai lần đâm tường đầu được miễn phạt.',
         graceHits: 2,
         transform: (dir) => MAZE_INVERT[dir],
     },
     double: {
         label: 'NHẤN ĐÚP',
+        desc: 'Phải nhấn hai lần liên tiếp cùng một hướng (trong 0,2 giây) mới đi được một ô. Giữ phím sẽ đi liên tục.',
         transform: (dir, fromRepeat) => {
             const d = mazeDouble;
             if (fromRepeat) return dir === d.heldDir ? dir : null;
@@ -303,6 +306,49 @@ function resetMazeDouble() {
     mazeDouble.heldDir = null;
     setMazeTokenArmed(false);
 }
+const STAGE_INTRO_NORMAL_MS = 1500;
+let stageIntroOnClose = null;
+
+function showStageIntro(onClose) {
+    const variant = MAZE_VARIANTS[mazeVariant];
+    const isSpecial = mazeVariant !== 'normal';
+
+    document.getElementById('stageIntroNumber').textContent = 'MÀN ' + stage;
+    document.getElementById('stageIntroTag').textContent = variant.label;
+    document.getElementById('stageIntroDesc').textContent = variant.desc || '';
+
+    document.getElementById('stageIntroTag').classList.toggle('hidden', !isSpecial);
+    document.getElementById('stageIntroDesc').classList.toggle('hidden', !isSpecial);
+    document.getElementById('stageIntroGo').classList.toggle('hidden', !isSpecial);
+    document.getElementById('stageIntro').classList.remove('hidden');
+
+    stageIntroOnClose = onClose;
+    clearTimeout(gameTimer);
+    if (!isSpecial) gameTimer = setTimeout(closeStageIntro, STAGE_INTRO_NORMAL_MS);
+}
+
+function closeStageIntro() {
+    clearTimeout(gameTimer);
+    document.getElementById('stageIntro').classList.add('hidden');
+    const callback = stageIntroOnClose;
+    stageIntroOnClose = null;
+    if (callback) callback();
+}
+
+function hideStageIntro() {
+    clearTimeout(gameTimer);
+    stageIntroOnClose = null;
+    document.getElementById('stageIntro').classList.add('hidden');
+}
+
+document.addEventListener('keydown', (e) => {
+    if (document.getElementById('stageIntro').classList.contains('hidden')) return;
+    if (mazeVariant === 'normal') return;
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        closeStageIntro();
+    }
+});
 document.addEventListener('keydown', (e) => {
     if (chosenMode !== 'maze' || !mazeInputEnabled) return;
     const keys = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -316,11 +362,17 @@ function playMazeStage() {
     mazeVariant = pickMazeVariant();
     mazeGraceHits = MAZE_VARIANTS[mazeVariant].graceHits || 0;
     resetMazeDouble();
+    mazeInputEnabled = false;
     const variantLabel = MAZE_VARIANTS[mazeVariant].label;
     if (variantLabel) {
         document.getElementById('stageDisplay').textContent += ' · ' + variantLabel;
     }
-    mazeInputEnabled = false;
+    document.getElementById('gameGrid').innerHTML = '';
+    document.getElementById('dirPad').classList.add('hidden');
+    document.getElementById('dirHint').classList.add('hidden');
+    showStageIntro(startMazeRound);
+}
+function startMazeRound() {
     mazeSize = cfg.gridSize;
     mazeWalls = generatePerfectMaze(mazeSize);
 
@@ -346,12 +398,14 @@ function playMazeStage() {
 
     clearTimeout(gameTimer);
     clearObserveCountdown();
+    clearAnswerTimer();
     startObserveCountdown(cfg.observeTime);
 
     gameTimer = setTimeout(() => {
         clearObserveCountdown();
         mazeInputEnabled = true;
         updateFog();
+        startAnswerTimer();
         statusEl.textContent = 'Dò đường trong bóng tối tới đích!';
         statusEl.className = 'active';
         document.getElementById('dirPad').classList.remove('hidden');

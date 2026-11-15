@@ -38,14 +38,14 @@ const NUMBER_CONFIG = {
     hard: { gridSize: 5, startCount: 6, observeTime: 2200, timeLimit: 12000 },
 };
 const PATH_CONFIG = {
-    easy: { gridSize: 4, moveSpeed: 600, speedStep: 40, minSpeed: 300, minLen: 5, maxLen: 7, maxLenCap: 9, timePerCell: null, timeBonus: 0 },
-    medium: { gridSize: 5, moveSpeed: 480, speedStep: 35, minSpeed: 250, minLen: 7, maxLen: 10, maxLenCap: 13, timePerCell: null, timeBonus: 0 },
-    hard: { gridSize: 6, moveSpeed: 380, speedStep: 30, minSpeed: 200, minLen: 8, maxLen: 12, maxLenCap: 16, timePerCell: 1200, timeBonus: 3000 },
+    easy: { gridSize: 5, moveSpeed: 600, speedStep: 50, minSpeed: 280, minLen: 5, maxLen: 7, maxLenCap: 9, timePerCell: null, timeBonus: 0 },
+    medium: { gridSize: 6, moveSpeed: 480, speedStep: 45, minSpeed: 220, minLen: 7, maxLen: 10, maxLenCap: 13, timePerCell: null, timeBonus: 0 },
+    hard: { gridSize: 7, moveSpeed: 380, speedStep: 35, minSpeed: 175, minLen: 8, maxLen: 12, maxLenCap: 16, timePerCell: 1200, timeBonus: 3000 },
 };
 const MAZE_CONFIG = {
-    easy: { gridSize: 10, observeTime: 10000, minRatio: 0.5, maxRatio: 0.7 },
-    medium: { gridSize: 13, observeTime: 10000, minRatio: 0.6, maxRatio: 0.8 },
-    hard: { gridSize: 15, observeTime: 10000, minRatio: 0.8, maxRatio: 1.0 },
+    easy: { gridSize: 10, observeTime: 10000, minRatio: 0.5, maxRatio: 0.7, timeLimit: 30000 },
+    medium: { gridSize: 13, observeTime: 10000, minRatio: 0.6, maxRatio: 0.8, timeLimit: 60000 },
+    hard: { gridSize: 15, observeTime: 10000, minRatio: 0.8, maxRatio: 1.0, timeLimit: 90000 },
 };
 const CONFIG_MAP = {
     numbers: NUMBER_CONFIG,
@@ -91,6 +91,7 @@ function backToMenu() {
     clearTimeout(pathAnimTimer);
     clearAnswerTimer();
     clearObserveCountdown();
+    hideStageIntro();
     score = 0; comboCount = 0; multiplier = 1;
     updateScoreDisplay();
 }
@@ -212,6 +213,10 @@ function onTimeUp() {
     const statusEl = document.getElementById('statusText');
     statusEl.textContent = 'Hết giờ!';
     statusEl.className = 'error';
+    if (chosenMode === 'maze') {
+        mazeInputEnabled = false;
+        clearFog();
+    }
     loseLife();
     if (lives <= 0) return;
     gameTimer = setTimeout(restartCurrentStage, 1200);

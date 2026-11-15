@@ -259,3 +259,74 @@
 .mode-icon svg {
     color: var(--mode-color, var(--accent-amber));
 }
+
+#stageIntro {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#stageIntroBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    max-width: 420px;
+    text-align: center;
+}
+
+#stageIntroNumber {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(3rem, 14vw, 5.5rem);
+    letter-spacing: 2px;
+    color: var(--text-main);
+}
+
+#stageIntroTag {
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: var(--accent-amber);
+    color: #1F2A27;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#stageIntroDesc {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+#stageIntroGo {
+    width: 64px;
+    height: 64px;
+    border: none;
+    border-radius: 50%;
+    background: var(--accent-violet);
+    color: var(--bg);
+    font-size: 1.8rem;
+    cursor: pointer;
+    animation: introPulse 1.4s ease-in-out infinite;
+}
+
+[data-theme="light"] #stageIntroGo {
+    color: #FFFFFF;
+}
+
+@keyframes introPulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
