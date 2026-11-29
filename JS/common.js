@@ -12,7 +12,9 @@ function saveNameFromModal() {
     const input = document.getElementById('nameModalInput');
     let newName = input.value.trim();
     if (newName === '') return;
+    const oldName = localStorage.getItem('playerName');
     localStorage.setItem('playerName', newName);
+    renameInBoards(oldName, newName);
     document.getElementById('playerName').textContent = newName;
     closeNameModal();
 }
@@ -35,17 +37,17 @@ applyTheme(localStorage.getItem('theme') || 'dark');
 const NUMBER_CONFIG = {
     easy: { gridSize: 3, startCount: 3, observeTime: 4500, timeLimit: null },
     medium: { gridSize: 4, startCount: 5, observeTime: 3500, timeLimit: null },
-    hard: { gridSize: 5, startCount: 6, observeTime: 2200, timeLimit: 12000 },
+    hard: { gridSize: 5, startCount: 6, observeTime: 2200, timeLimit: null, timePerCell: 2000, timeBonus: 4000 },
 };
 const PATH_CONFIG = {
-    easy: { gridSize: 5, moveSpeed: 600, speedStep: 50, minSpeed: 280, minLen: 5, maxLen: 7, maxLenCap: 9, timePerCell: null, timeBonus: 0 },
-    medium: { gridSize: 6, moveSpeed: 480, speedStep: 45, minSpeed: 220, minLen: 7, maxLen: 10, maxLenCap: 13, timePerCell: null, timeBonus: 0 },
-    hard: { gridSize: 7, moveSpeed: 380, speedStep: 35, minSpeed: 175, minLen: 8, maxLen: 12, maxLenCap: 16, timePerCell: 1200, timeBonus: 3000 },
+    easy: { gridSize: 5, moveSpeed: 600, speedStep: 50, minSpeed: 280, minLen: 7, maxLen: 13, maxLenCap: 11, timePerCell: null, timeBonus: 0 },
+    medium: { gridSize: 6, moveSpeed: 480, speedStep: 45, minSpeed: 220, minLen: 9, maxLen: 14, maxLenCap: 14, timePerCell: null, timeBonus: 0 },
+    hard: { gridSize: 7, moveSpeed: 380, speedStep: 35, minSpeed: 175, minLen: 11, maxLen: 18, maxLenCap: 17, timePerCell: 1200, timeBonus: 3000 },
 };
 const MAZE_CONFIG = {
     easy: { gridSize: 10, observeTime: 10000, minRatio: 0.5, maxRatio: 0.7, timeLimit: 30000 },
-    medium: { gridSize: 13, observeTime: 10000, minRatio: 0.6, maxRatio: 0.8, timeLimit: 60000 },
-    hard: { gridSize: 15, observeTime: 10000, minRatio: 0.8, maxRatio: 1.0, timeLimit: 90000 },
+    medium: { gridSize: 13, observeTime: 15000, minRatio: 0.6, maxRatio: 0.8, timeLimit: 60000 },
+    hard: { gridSize: 15, observeTime: 20000, minRatio: 0.8, maxRatio: 1.0, timeLimit: 90000 },
 };
 const CONFIG_MAP = {
     numbers: NUMBER_CONFIG,
@@ -81,9 +83,26 @@ function updateStartButton() {
         btn.textContent = 'Chọn dạng chơi và độ khó để bắt đầu';
     }
 }
+function openMenuPanel() {
+    document.getElementById('menuScreen').classList.remove('hidden');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        document.getElementById('menuScreen').classList.add('open');
+        document.getElementById('menuBackdrop').classList.add('open');
+    }));
+}
+
+function showMenu() {
+    openMenuPanel();
+}
+
+function closeMenu() {
+    document.getElementById('menuScreen').classList.remove('open');
+    document.getElementById('menuBackdrop').classList.remove('open');
+}
 function backToMenu() {
     document.getElementById('gameScreen').classList.add('hidden');
-    document.getElementById('menuScreen').classList.remove('hidden');
+    document.getElementById('titleScreen').classList.remove('hidden');
+    openMenuPanel();
     document.getElementById('dirPad').classList.add('hidden');
     document.getElementById('dirHint').classList.add('hidden');
     mazeInputEnabled = false;
@@ -91,7 +110,7 @@ function backToMenu() {
     clearTimeout(pathAnimTimer);
     clearAnswerTimer();
     clearObserveCountdown();
-    hideStageIntro();
+    hideCard();
     score = 0; comboCount = 0; multiplier = 1;
     updateScoreDisplay();
 }
@@ -111,11 +130,16 @@ function startGame() {
     score = 0; comboCount = 0; multiplier = 1;
     updateScoreDisplay();
     document.getElementById('menuScreen').classList.add('hidden');
+    document.getElementById('menuScreen').classList.remove('open');
+    document.getElementById('menuBackdrop').classList.remove('open');
+    document.getElementById('titleScreen').classList.add('hidden');
     document.getElementById('gameScreen').classList.remove('hidden');
+    renderLeaderboard();
 
     if (chosenMode === 'numbers') {
         cellCount = cfg.startCount;
-        playSequenceStage();
+        resetRules();
+        startNumbersRound();
     }
     else if (chosenMode === 'path') {
         currentMoveSpeed = cfg.moveSpeed;
@@ -146,7 +170,7 @@ function handleSequencePick(pos, cellEl) {
     const expected = answer[playerProgress];
     if (pos === expected) {
         cellEl.classList.add('picked');
-        cellEl.textContent = chosenMode === 'numbers' ? (playerProgress + 1) : '●';
+        cellEl.textContent = chosenMode === 'numbers' ? (numberLayout.indexOf(pos) + 1) : '●';
         cellEl.onclick = null;
         playerProgress++;
         registerCorrectPick();
@@ -230,7 +254,7 @@ function onStageCleared() {
 
     if (chosenMode === 'numbers') {
         if (stage % 2 === 1) cellCount++;
-        gameTimer = setTimeout(playSequenceStage, 1200);
+        gameTimer = setTimeout(startNumbersRound, 1200);
     } else if (chosenMode === 'path') {
         if (stage % 2 === 1) {
             currentMoveSpeed = Math.max(cfg.minSpeed, currentMoveSpeed - cfg.speedStep);
@@ -265,6 +289,8 @@ function getMedal(points) {
     return '-';
 }
 function showGameOver() {
+    lastRank = saveToBoard(score);
+    renderLeaderboard();
     const best = Math.max(score, getBestScore());
     localStorage.setItem(getBestKey(), best);
     document.getElementById('goScore').textContent = score;
@@ -282,7 +308,7 @@ function goToMenuFromGameOver() {
     backToMenu();
 }
 function restartCurrentStage() {
-    if (chosenMode === 'numbers') playSequenceStage();
+    if (chosenMode === 'numbers') startNumbersRound(true);
     else if (chosenMode === 'path') playPathStage();
     else playMazeStage();
 }
@@ -302,3 +328,47 @@ function clearObserveCountdown() {
     }
     document.getElementById('timerDisplay').classList.add('hidden');
 }
+
+const CARD_AUTO_MS = 1500;
+const CARD_RULE_MS = 5000;
+
+function showCard({ title, tag = '', kind = 'amber', desc = '', wait = false, ms = CARD_AUTO_MS, onClose }) {
+    const card = document.getElementById('stageIntro');
+    card.dataset.kind = kind;
+    document.getElementById('stageIntroNumber').textContent = title;
+    document.getElementById('stageIntroTag').textContent = tag;
+    document.getElementById('stageIntroDesc').textContent = desc;
+    document.getElementById('stageIntroTag').classList.toggle('hidden', !tag);
+    document.getElementById('stageIntroDesc').classList.toggle('hidden', !desc);
+    document.getElementById('stageIntroGo').classList.toggle('hidden', !wait);
+    card.classList.remove('hidden');
+
+    cardOnClose = onClose || null;
+    cardWaiting = wait;
+    clearTimeout(gameTimer);
+    if (!wait) gameTimer = setTimeout(closeCard, ms);
+}
+
+function closeCard() {
+    clearTimeout(gameTimer);
+    document.getElementById('stageIntro').classList.add('hidden');
+    const callback = cardOnClose;
+    cardOnClose = null;          // chỉ chạy một lần
+    cardWaiting = false;
+    if (callback) callback();
+}
+
+function hideCard() {            // dùng khi thoát về menu giữa chừng
+    clearTimeout(gameTimer);
+    cardOnClose = null;
+    cardWaiting = false;
+    document.getElementById('stageIntro').classList.add('hidden');
+}
+
+document.addEventListener('keydown', (e) => {
+    if (!cardWaiting) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        closeCard();
+    }
+});

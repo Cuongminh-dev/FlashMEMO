@@ -80,3 +80,7 @@
 .maze-end {
     fill: var(--accent-teal);
 }
+
+.maze-end-knob {
+    fill: var(--bg);
+}

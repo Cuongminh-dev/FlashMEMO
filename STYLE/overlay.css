@@ -330,3 +330,29 @@
         transform: scale(1.1);
     }
 }
+
+#stageIntro[data-kind="green"] #stageIntroNumber {
+    color: var(--accent-teal);
+}
+
+#stageIntro[data-kind="green"] #stageIntroTag {
+    background: var(--accent-teal);
+}
+
+#stageIntro[data-kind="green"] #stageIntroGo {
+    background: var(--accent-teal);
+}
+
+#stageIntro[data-kind="red"] #stageIntroNumber {
+    color: var(--accent-red);
+}
+
+#stageIntro[data-kind="red"] #stageIntroTag {
+    background: var(--accent-red);
+    color: #FFFFFF;
+}
+
+#stageIntro[data-kind="red"] #stageIntroGo {
+    background: var(--accent-red);
+    color: #FFFFFF;
+}

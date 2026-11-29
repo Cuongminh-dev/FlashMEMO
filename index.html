@@ -6,15 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Flash MEMO</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
     <link
         href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap"
         rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="STYLE/base.css">
     <link rel="stylesheet" href="STYLE/menu.css">
     <link rel="stylesheet" href="STYLE/game.css">
     <link rel="stylesheet" href="STYLE/maze.css">
     <link rel="stylesheet" href="STYLE/overlay.css">
+    <link rel="stylesheet" href="STYLE/title.css">
+    <link rel="stylesheet" href="STYLE/leaderboard.css">
 </head>
 
 <body>
@@ -38,7 +42,7 @@
                 <span id="goMedal">-</span>
             </div>
 
-            <div it="goButtons">
+            <div id="goButtons">
                 <button class="go-btn primary" onclick="playAgain()">Chơi lại</button>
                 <button class="go-btn secondary" onclick="goToMenuFromGameOver()">Về menu</button>
             </div>
@@ -49,8 +53,7 @@
             <div id="stageIntroNumber">MÀN 1</div>
             <div id="stageIntroTag" class="hidden">ĐẢO PHÍM</div>
             <p id="stageIntroDesc" class="hidden"></p>
-            <!-- <button id="stageIntroGo" class="hidden" title="Bắt đầu">→</button> -->
-            <button id="stageIntroGo" class="hidden" title="Bắt đầu" onclick="closeStageIntro()">→</button>
+            <button id="stageIntroGo" class="hidden" title="Bắt đầu" onclick="closeCard()">→</button>
         </div>
     </div>
 
@@ -71,10 +74,87 @@
     </div>
 
     <!-- Menu Screen -->
-    <div id="menuScreen">
-        <div class="logo">Flash<span class="after">MEMO</span></div>
-        <p class="tagline">Quan sát. Ghi nhớ. Tái hiện trước khi bóng tối nuốt chửng</p>
+    <div id="titleScreen">
 
+        <svg id="titleMaze" viewBox="0 0 1660 930" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+
+            <defs>
+                <filter id="circuitGlow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <!-- Lớp ánh sáng bên ngoài -->
+            <g class="circuit-glow" filter="url(#circuitGlow)">
+                <path d="
+            M0 180 H180 Q200 180 200 200 V330 H360 V260 H430 V140
+            M0 410 H220 V480 H310 V570 H430 V690 H530
+            M100 0 V120 H60 V280 H220 V350 H350
+            M410 0 V90 L360 140 V250 H300
+            M0 720 H160 V810 H300 V900
+            M180 930 V850 H430 V760 H530 V690
+            M1660 160 H1500 V240 H1390 V360 H1490
+            M1660 430 H1500 V510 H1370 V600 H1260
+            M1660 720 H1500 V800 H1370 V880 H1240
+            M1160 0 V120 H1210 V250 H1300 V360
+            M1450 0 V120 H1580 V220 H1660
+            M930 930 V850 H1080 V780 H1240
+            M1100 450 H1190 V520 H1320 V620
+            M530 0 V110 H470 V220 H550
+            M650 930 V850 H780 V760 H920
+        " />
+            </g>
+
+            <!-- Đường mạch điện chính -->
+            <g class="circuit-lines">
+                <path d="
+            M0 180 H180 Q200 180 200 200 V330 H360 V260 H430 V140
+            M0 410 H220 V480 H310 V570 H430 V690 H530
+            M100 0 V120 H60 V280 H220 V350 H350
+            M410 0 V90 L360 140 V250 H300
+            M0 720 H160 V810 H300 V900
+            M180 930 V850 H430 V760 H530 V690
+            M1660 160 H1500 V240 H1390 V360 H1490
+            M1660 430 H1500 V510 H1370 V600 H1260
+            M1660 720 H1500 V800 H1370 V880 H1240
+            M1160 0 V120 H1210 V250 H1300 V360
+            M1450 0 V120 H1580 V220 H1660
+            M930 930 V850 H1080 V780 H1240
+            M1100 450 H1190 V520 H1320 V620
+            M530 0 V110 H470 V220 H550
+            M650 930 V850 H780 V760 H920
+        " />
+
+                <!-- Những đoạn mạch song song -->
+                <path d="
+            M0 195 H165 Q185 195 185 215 V345 H345
+            M0 735 H145 V825 H285 V915
+            M1640 175 H1480 V255 H1370 V375 H1470
+            M1140 0 V135 H1190 V265 H1280
+            M950 930 V865 H1100 V795 H1260
+        " />
+        </svg>
+
+        <div class="title-tiles" aria-hidden="true">
+            <div class="tile t1">1</div>
+            <div class="tile t2">2</div>
+            <div class="tile t3">3</div>
+            <div class="tile t4">4</div>
+            <div class="tile t5">5</div>
+            <div class="tile t6">6</div>
+        </div>
+        <div class="title-logo">Flash<span>MEMO</span></div>
+        <button id="titleStartBtn" onclick="showMenu()">START</button>
+        <button id="titleHowBtn" onclick="openHowTo()">HOW TO PLAY</button>
+    </div>
+    <div id="menuBackdrop" onclick="closeMenu()"></div>
+    <div id="menuScreen" class="menu-panel">
+        <button class="panel-close" onclick="closeMenu()" aria-label="Đóng">✕</button>
+        <h2 class="panel-title">Tùy chọn</h2>
         <div class="screen">
             <div class="section-label">1. Chọn dạng chơi</div>
 
@@ -166,13 +246,20 @@
             mũi
             tên hoặc bấm nút để di chuyển</p>
 
+        <aside id="leaderboard">
+            <h3 id="lbTitle">Bảng điểm</h3>
+            <p id="lbSub"></p>
+            <ol id="lbList"></ol>
+        </aside>
         <button class="back-link" onclick="backToMenu()">← Về màn hình chính</button>
     </div>
 
     <script src="JS/common.js"></script>
+    <script src="JS/rules.js"></script>
     <script src="JS/numbers.js"></script>
     <script src="JS/path.js"></script>
     <script src="JS/maze.js"></script>
+    <script src="JS/leaderboard.js"></script>
 
 </body>
 

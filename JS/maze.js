@@ -134,10 +134,18 @@ function drawMazeWalls() {
     const ex = (mazeEndCol + 0.5) * MAZE_CELL;
     const ey = (mazeEndRow + 0.5) * MAZE_CELL;
 
+    const doorX = ex - 4.5;
+    const doorY = ey - 7;
+
     svg.innerHTML = `
-        <g class="maze-walls">${lines}</g>
-        <circle class="maze-start" cx="${sx}" cy="${sy}" r="4"/>
-        <circle class="maze-end" cx="${ex}" cy="${ey}" r="4"/>`;
+    <g class="maze-walls">${lines}</g>
+    <circle class="maze-start" cx="${sx}" cy="${sy}" r="4"/>
+    <g class="maze-end">
+        <path d="M ${doorX} ${doorY + 14} V ${doorY + 4.5}
+                 A 4.5 4.5 0 0 1 ${doorX + 9} ${doorY + 4.5}
+                 V ${doorY + 14} Z"/>
+        <circle class="maze-end-knob" cx="${doorX + 6.8}" cy="${doorY + 9.5}" r="0.9"/>
+    </g>`;
 
 }
 function positionToken() {
@@ -306,41 +314,19 @@ function resetMazeDouble() {
     mazeDouble.heldDir = null;
     setMazeTokenArmed(false);
 }
-const STAGE_INTRO_NORMAL_MS = 1500;
-let stageIntroOnClose = null;
 
-function showStageIntro(onClose) {
+function showStageIntro(onClose, autoClose = false) {
     const variant = MAZE_VARIANTS[mazeVariant];
     const isSpecial = mazeVariant !== 'normal';
-
-    document.getElementById('stageIntroNumber').textContent = 'MÀN ' + stage;
-    document.getElementById('stageIntroTag').textContent = variant.label;
-    document.getElementById('stageIntroDesc').textContent = variant.desc || '';
-
-    document.getElementById('stageIntroTag').classList.toggle('hidden', !isSpecial);
-    document.getElementById('stageIntroDesc').classList.toggle('hidden', !isSpecial);
-    document.getElementById('stageIntroGo').classList.toggle('hidden', !isSpecial);
-    document.getElementById('stageIntro').classList.remove('hidden');
-
-    stageIntroOnClose = onClose;
-    clearTimeout(gameTimer);
-    if (!isSpecial) gameTimer = setTimeout(closeStageIntro, STAGE_INTRO_NORMAL_MS);
+    showCard({
+        title: 'MÀN ' + stage,
+        tag: variant.label,
+        kind: 'amber',
+        desc: variant.desc || '',
+        wait: isSpecial && !autoClose,
+        onClose,
+    });
 }
-
-function closeStageIntro() {
-    clearTimeout(gameTimer);
-    document.getElementById('stageIntro').classList.add('hidden');
-    const callback = stageIntroOnClose;
-    stageIntroOnClose = null;
-    if (callback) callback();
-}
-
-function hideStageIntro() {
-    clearTimeout(gameTimer);
-    stageIntroOnClose = null;
-    document.getElementById('stageIntro').classList.add('hidden');
-}
-
 document.addEventListener('keydown', (e) => {
     if (document.getElementById('stageIntro').classList.contains('hidden')) return;
     if (mazeVariant === 'normal') return;
