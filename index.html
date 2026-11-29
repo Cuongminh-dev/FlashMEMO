@@ -171,7 +171,6 @@
 
                 <div class="mode-info">
                     <h3>Ghi nhớ số</h3>
-                    <p>Nhớ vị trí và thứ tự các con số trước khi chúng biến mất.</p>
                 </div>
             </div>
 
@@ -187,7 +186,6 @@
 
                 <div class="mode-info">
                     <h3>Ghi nhớ đường đi</h3>
-                    <p>Theo dõi đường sáng nối hai điểm rồi vẽ lại chính xác.</p>
                 </div>
             </div>
 
@@ -203,7 +201,6 @@
 
                 <div class="mode-info">
                     <h3>Mê cung bóng tối</h3>
-                    <p>Ghi nhớ toàn bộ mê cung, rồi dò đường trong bóng tối.</p>
                 </div>
             </div>
 
@@ -223,14 +220,27 @@
     <!-- Game Screen -->
     <div id="gameScreen" class="hidden">
         <div id="gameInfo">
-            <span id="livesDisplay">❤️❤️❤️</span>
-            <span id="timerDisplay" class="hidden"></span>
             <span id="stageDisplay">Màn 1</span>
         </div>
-        <div id="scoreRow">
-            <span id="scoreDisplay">0 điểm</span>
-            <span id="comboDisplay" class="hidden"></span>
-        </div>
+
+        <aside id="statsCard">
+            <div class="stat-block">
+                <span class="stat-label">Mạng</span>
+                <span id="livesDisplay">❤️❤️❤️</span>
+            </div>
+            <div class="stat-block">
+                <span class="stat-label">Thời gian</span>
+                <span id="timerDisplay" class="hidden"></span>
+            </div>
+            <div class="stat-block">
+                <span class="stat-label">Điểm số</span>
+                <div id="scoreRow">
+                    <span id="scoreDisplay">0 điểm</span>
+                    <span id="comboDisplay" class="hidden"></span>
+                </div>
+            </div>
+        </aside>
+
         <div id="gameGrid"></div>
         <div id="statusText">Chuẩn bị...</div>
 

@@ -86,3 +86,125 @@
         max-height: 360px;
     }
 }
+
+body:has(#gameScreen:not(.hidden)) {
+    padding-top: 50px;
+    padding-bottom: 12px;
+}
+
+#gameScreen {
+    --game-size: max(300px, min(calc(100vw - 820px), calc(100vh - 150px)));
+    width: var(--game-size);
+    max-width: none;
+    gap: 10px;
+}
+
+#gameScreen .grid-cell {
+    font-size: calc(var(--game-size) / 11);
+}
+
+#gameInfo {
+    display: none;
+}
+
+#statusText {
+    font-size: clamp(1.3rem, calc(var(--game-size) / 24), 1.9rem);
+}
+
+#statsCard {
+    position: fixed;
+    top: 50px;
+    right: calc(50% + var(--game-size) / 2 + 20px);
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+}
+
+.stat-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-block:has(#timerDisplay.hidden) {
+    display: none;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+#statsCard #livesDisplay {
+    font-size: 1.6rem;
+    letter-spacing: 4px;
+}
+
+#statsCard #timerDisplay {
+    font-size: 2.2rem;
+    line-height: 1.1;
+}
+
+#statsCard #scoreRow {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+#statsCard #scoreDisplay {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--accent-amber);
+}
+
+#leaderboard {
+    position: fixed;
+    top: 50px;
+    left: calc(50% + var(--game-size) / 2 + 20px);
+    width: 300px;
+    max-height: calc(100vh - 70px);
+    overflow-y: auto;
+    padding: 14px 14px 10px;
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+}
+
+@media (max-width: 1100px) {
+    body:has(#gameScreen:not(.hidden)) {
+        padding-top: 70px;
+    }
+
+    #gameScreen {
+        --game-size: max(280px, min(94vw, calc(100vh - 220px)));
+    }
+
+    #statsCard,
+    #leaderboard {
+        position: static;
+        width: 100%;
+        max-height: none;
+    }
+
+    #statsCard {
+        flex-direction: row;
+        justify-content: space-around;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    #dirPad,
+    #dirHint {
+        display: none !important;
+    }
+}
