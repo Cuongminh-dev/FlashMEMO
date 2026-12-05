@@ -32,6 +32,64 @@ function toggleTheme() {
     localStorage.setItem('theme', next);
     applyTheme(next);
 }
+function openHowToPlay(defaultTab = 'numbers') {
+    const panel = document.getElementById('howToScreen');
+    const backdrop = document.getElementById('howToBackdrop');
+    if (!panel || !backdrop) return;
+
+    const targetBtn = panel.querySelector(`[data-htp-tab="${defaultTab}"]`);
+    switchHowToTab(defaultTab, targetBtn);
+
+    panel.classList.remove('hidden');
+    backdrop.classList.add('open');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        panel.classList.add('open');
+    }));
+}
+
+function closeHowToPlay() {
+    const panel = document.getElementById('howToScreen');
+    const backdrop = document.getElementById('howToBackdrop');
+    if (!panel || !backdrop) return;
+
+    panel.classList.remove('open');
+    backdrop.classList.remove('open');
+    setTimeout(() => {
+        if (!panel.classList.contains('open')) {
+            panel.classList.add('hidden');
+        }
+    }, 450);
+}
+
+function switchHowToTab(modeKey, tabBtn) {
+    document.querySelectorAll('#howToScreen .htp-tab').forEach(btn => {
+        btn.classList.toggle('active', btn === tabBtn || (!tabBtn && btn.dataset.htpTab === modeKey));
+    });
+    document.querySelectorAll('#howToScreen .htp-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.id === 'htp-' + modeKey);
+    });
+}
+
+function goFromHowToToMenu() {
+    closeHowToPlay();
+    openMenuPanel();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const howBtn = document.getElementById('titleHowBtn');
+    if (howBtn) {
+        howBtn.addEventListener('click', () => openHowToPlay('numbers'));
+    }
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const panel = document.getElementById('howToScreen');
+        if (panel && panel.classList.contains('open')) {
+            closeHowToPlay();
+        }
+    }
+});
 
 applyTheme(localStorage.getItem('theme') || 'dark');
 const NUMBER_CONFIG = {

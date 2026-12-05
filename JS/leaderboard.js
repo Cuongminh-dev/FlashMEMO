@@ -10,7 +10,6 @@ const DIFF_NAMES = {
     hard: 'Khó'
 };
 
-// Điền URL và Publishable / Anon Key của project Supabase vào đây
 const SUPABASE_URL = 'https://roggqndadtbwcmdsnrra.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Uhcg386u29Sa1Nd5m0degA_h6d8V77I';
 

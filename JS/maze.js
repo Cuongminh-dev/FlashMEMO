@@ -156,7 +156,7 @@ function positionToken() {
     token.style.width = (pct * 0.5) + '%';
     token.style.height = (pct * 0.5) + '%';
 }
-const MAZE_LIGHT_RADIUS = 1.3;
+const MAZE_LIGHT_RADIUS = 1.5;
 
 function updateFog() {
     const stage = document.getElementById('mazeStage');

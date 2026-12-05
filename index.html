@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="STYLE/overlay.css">
     <link rel="stylesheet" href="STYLE/title.css">
     <link rel="stylesheet" href="STYLE/leaderboard.css">
+    <link rel="stylesheet" href="STYLE/howto.css">
+
 </head>
 
 <body>
@@ -151,7 +153,9 @@
         <button id="titleStartBtn" onclick="showMenu()">START</button>
         <button id="titleHowBtn" onclick="openHowTo()">HOW TO PLAY</button>
     </div>
+
     <div id="menuBackdrop" onclick="closeMenu()"></div>
+
     <div id="menuScreen" class="menu-panel">
         <button class="panel-close" onclick="closeMenu()" aria-label="Đóng">✕</button>
         <h2 class="panel-title">Tùy chọn</h2>
@@ -215,6 +219,84 @@
                 đầu</button>
         </div>
     </div>
+    <!-- Backdrop dùng chung hoặc riêng cho bảng hướng dẫn -->
+    <div id="howToBackdrop" class="info-backdrop" onclick="closeHowToPlay()"></div>
+
+    <section id="howToScreen" class="info-panel hidden" aria-label="Hướng dẫn cách chơi">
+        <button type="button" class="panel-close" onclick="closeHowToPlay()" aria-label="Đóng hướng dẫn">✕</button>
+        <h2 class="panel-title">Cách chơi</h2>
+
+        <div class="htp-tabs" role="tablist">
+            <button type="button" class="htp-tab active" data-htp-tab="numbers"
+                onclick="switchHowToTab('numbers', this)">
+                Ghi nhớ số
+            </button>
+            <button type="button" class="htp-tab" data-htp-tab="path" onclick="switchHowToTab('path', this)">
+                Ghi nhớ đường đi
+            </button>
+            <button type="button" class="htp-tab" data-htp-tab="maze" onclick="switchHowToTab('maze', this)">
+                Mê cung bóng tối
+            </button>
+        </div>
+
+        <div class="htp-body">
+            <!-- Tab 1: Ghi nhớ số -->
+            <div class="htp-pane active" id="htp-numbers">
+                <div class="htp-card">
+                    <h3>Mục tiêu</h3>
+                    <p>Bấm các con số theo thứ tự từ bé đến lớn (hoặc theo yêu cầu của màn chơi ) </p>
+                </div>
+                <div class="htp-card">
+                    <h3>Thẻ luật (xanh / đỏ / xóa luật)</h3>
+                    <ul class="htp-list">
+                        <li><strong>Luật xanh:</strong>Yêu cầu thực hiện ngay trong màn chơi đó.</li>
+                        <li><strong>Luật đỏ:</strong>Là luật bắt buộc phải thực hiện đầu tiên trong <strong>CÁC MÀN
+                                CHƠI</strong> cho đến
+                            khi có thẻ xóa luật.</li>
+                    </ul>
+                </div>
+                <div class="htp-card">
+                    <h3>Lưu ý</h3>
+                    <p>Càng lên màn cao, số lượng ô và độ phức tạp của luật càng tăng. Bấm sai sẽ mất 1 mạng và reset
+                        chuỗi combo.</p>
+                </div>
+            </div>
+
+            <!-- Tab 2: Ghi nhớ đường đi -->
+            <div class="htp-pane" id="htp-path">
+                <div class="htp-card">
+                    <h3>Mục tiêu</h3>
+                    <p>Theo dõi chuỗi ô sáng lần lượt trên lưới và bấm lại chính xác theo đúng trình tự đường đi vừa
+                        hiển thị.</p>
+                </div>
+                <div class="htp-card">
+                    <h3>Tốc độ &amp; độ dài</h3>
+                    <p>Sau mỗi vài màn, đường đi có thể dài hơn và tốc độ sáng của các ô sẽ nhanh dần.</p>
+                </div>
+            </div>
+
+            <!-- Tab 3: Mê cung bóng tối -->
+            <div class="htp-pane" id="htp-maze">
+                <div class="htp-card">
+                    <h3>Mục tiêu</h3>
+                    <p>Ghi nhớ cấu trúc mê cung, điểm xuất phát và đích đến trước khi sương mù phủ kín, sau đó dẫn nhân
+                        vật
+                        tới đích trước khi hết giờ.</p>
+                </div>
+                <div class="htp-card">
+                    <h3>Điều khiển</h3>
+                    <p>Dùng phím mũi tên / WASD trên máy tính.</p>
+                </div>
+                <div class="htp-card">
+                    <h3>Lưu ý</h3>
+                    <p>Mỗi độ khó có kích thước lưới, thời gian quan sát và giới hạn thời gian hoàn thành màn riêng.Và
+                        sau mỗi màn chơi bình thường sẽ có một màn BIẾN THỂ</p>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="htp-cta-btn" onclick="goFromHowToToMenu()">Chọn chế độ chơi</button>
+    </section>
 
 
     <!-- Game Screen -->
@@ -263,6 +345,8 @@
         </aside>
         <button class="back-link" onclick="backToMenu()">← Về màn hình chính</button>
     </div>
+
+
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="JS/common.js"></script>
