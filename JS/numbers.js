@@ -32,13 +32,12 @@ function playSequenceStage(layout) {
     }, numberLayout.length * OBSERVE_MS_PER_CELL);
 }
 
-// Bắt đầu một lượt: bốc thẻ rồi vào màn chơi
 function startNumbersRound(isRetry = false) {
-    if (isRetry) {                                        // chơi lại cùng màn, giữ nguyên luật
+    if (isRetry) {
         showCard({ title: 'MÀN ' + stage, onClose: () => playSequenceStage() });
         return;
     }
-    greenRule = null;                                     // luật xanh chỉ có hiệu lực một màn
+    greenRule = null;
     nextNumbersCard(false);
 }
 

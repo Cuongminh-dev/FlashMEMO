@@ -113,3 +113,48 @@
     cursor: pointer;
     text-decoration: underline;
 }
+
+/* =====================================
+   BIẾN THỂ GHI NHỚ ĐƯỜNG ĐI
+===================================== */
+
+#gameGrid .grid-cell.path-decoy,
+#gameGrid .grid-cell.path-portal {
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    transition: none;
+    border: 2px solid currentColor;
+}
+
+
+/* =====================================
+   BÓNG GIẢ
+===================================== */
+
+#gameGrid .grid-cell.path-decoy {
+    color: var(--accent-violet);
+
+    background: color-mix(in srgb,
+            var(--accent-violet) 19%,
+            var(--card-bg));
+
+    border-style: dashed;
+}
+
+
+/* =====================================
+   CỔNG DỊCH CHUYỂN
+===================================== */
+
+#gameGrid .grid-cell.path-portal {
+    color: var(--accent-amber);
+
+    background: color-mix(in srgb,
+            var(--accent-amber) 24%,
+            var(--card-bg));
+
+    box-shadow: inset 0 0 10px color-mix(in srgb,
+            var(--accent-amber) 24%,
+            transparent);
+}

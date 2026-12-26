@@ -249,7 +249,6 @@ async function renderLeaderboard() {
     document.getElementById('lbTitle').textContent = 'Top 50 · ' + MODE_NAMES[chosenMode];
     document.getElementById('lbSub').textContent = 'Độ khó: ' + DIFF_NAMES[chosenDiff];
 
-    // Hiển thị cache local trước cho mượt, rồi cập nhật từ Supabase
     const localBoard = loadLocalBoard(chosenMode, chosenDiff);
     drawLeaderboardRows(localBoard);
 

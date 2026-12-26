@@ -239,15 +239,23 @@ function handleSequencePick(pos, cellEl) {
     }
 }
 function onWrongPick(cellEl) {
+
     cellEl.classList.add('wrong');
+
     resetCombo();
     loseLife();
+
     if (lives <= 0) return;
+
     const statusEl = document.getElementById('statusText');
+
     statusEl.textContent = 'Sai rồi! Hãy thử lại.';
     statusEl.className = 'error';
-    clearAnswerTimer();
-    //gameTimer = setTimeout(restartCurrentStage, 1200);
+
+    // Ghi nhớ đường đi vẫn tiếp tục đếm giờ
+    if (chosenMode !== 'path') {
+        clearAnswerTimer();
+    }
 }
 function loseLife() {
     lives--;
@@ -292,6 +300,10 @@ function clearAnswerTimer() {
 }
 
 function onTimeUp() {
+
+    if (chosenMode === 'path') {
+        inputEnabled = false;
+    }
     const statusEl = document.getElementById('statusText');
     statusEl.textContent = 'Hết giờ!';
     statusEl.className = 'error';
@@ -387,6 +399,8 @@ function clearObserveCountdown() {
     document.getElementById('timerDisplay').classList.add('hidden');
 }
 
+let cardWaiting = false;
+let cardOnClose = null;
 const CARD_AUTO_MS = 1500;
 const CARD_RULE_MS = 5000;
 
